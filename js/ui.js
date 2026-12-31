@@ -1113,16 +1113,23 @@
       else if (p) drawText(ctx, 'HP' + Math.max(0, p.hp), right, py, '#e8edf6', 1, { align: 'right' });
     }
 
-    drawText(ctx, S.t('skills'), hx, 145, '#7d8798', 1);
+    drawText(ctx, S.t('skills'), hx, 141, '#7d8798', 1);
+
+    var hasPad = S.pads && (S.pads[0] || S.pads[1]);
+    var PAD_SKILL_KEYS = ['Y', 'LB', 'RB', 'LT', 'B'];
 
     S.abilitySlots.length = 0;
     for (i = 0; i < S.abilityOrder.length; i++) {
       var id = S.abilityOrder[i];
       var sx = hx + i * 19;
-      var sy = 155;
+      var sy = 159;
       var count = S.inventory[id] || 0;
       var active = S.abilityActive(id);
       var remFrac = S.abilityFrac(id);
+      var keyLbl = hasPad ? PAD_SKILL_KEYS[i] : String(i + 1);
+
+      // Подпись кнопки (1–5 на клавиатуре или Y/LB/RB/LT/B при подключённом геймпаде) прямо над слотом
+      drawText(ctx, keyLbl, sx + 8, sy - 9, hasPad ? '#5ad1ff' : '#93a3ba', 1, { align: 'center' });
 
       ctx.fillStyle = '#0b1119';
       ctx.fillRect(sx - 1, sy - 1, 18, 18);
@@ -1144,14 +1151,11 @@
         ctx.fillRect(sx, sy + 13, Math.max(1, Math.round(16 * remFrac)), 2);
       }
 
-      ctx.fillStyle = '#05070b';
-      ctx.fillRect(sx - 1, sy - 1, 6, 7);
-      drawText(ctx, String(i + 1), sx, sy - 1, '#e8edf6', 1);
       drawText(ctx, 'x' + count, sx + 2, sy + 18, count > 0 ? '#e8edf6' : '#5c6a7d', 1);
       S.abilitySlots.push({ x: sx - 2, y: sy - 2, w: 20, h: 24, id: id });
     }
 
-    var cy2 = 188;
+    var cy2 = 192;
     G.drawCoin(ctx, hx, cy2);
     drawText(ctx, String(S.profile.coins), hx + 14, cy2 + 1, S.coinFlash > 0 ? '#fff3a0' : '#ffd23f', 1);
 
