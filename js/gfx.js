@@ -28,6 +28,7 @@
     sniper:   { body: '#9a68e8', light: '#d6bcff', dark: '#4d2785', tread: '#4f4663', treadDark: '#231e30', barrel: '#ff7a90', barrelLight: '#ffffff' },
     sapper:   { body: '#d64545', light: '#ff968a', dark: '#6e1919', tread: '#5c4242', treadDark: '#2b1c1c', barrel: '#ffd23f', barrelLight: '#ffffff' },
     heavy:    { body: '#7c9a3d', light: '#c3dc7a', dark: '#3f521a', tread: '#525942', treadDark: '#24291b', barrel: '#ffe07a', barrelLight: '#ffffff' },
+    artillery:{ body: '#b8532a', light: '#ff9b6a', dark: '#5e220d', tread: '#594740', treadDark: '#261d1a', barrel: '#ffd23f', barrelLight: '#fff3b0', trim: '#ff4242' },
     miniboss: { body: '#c73a55', light: '#ff8ea2', dark: '#631325', tread: '#634d52', treadDark: '#2e2024', barrel: '#ffd23f', barrelLight: '#ffffff', trim: '#ffd23f' },
     ally:     { body: '#4f9de8', light: '#bfe4ff', dark: '#1f4c86', tread: '#4a5c6a', treadDark: '#24313c', barrel: '#e0f4ff', barrelLight: '#ffffff' },
     white:    { body: '#ffffff', light: '#ffffff', dark: '#ffffff', tread: '#ffffff', treadDark: '#f2f2f2', barrel: '#ffffff', barrelLight: '#ffffff', trim: '#ffffff' },
@@ -111,6 +112,20 @@
       g.fillStyle = c.barrel;
       g.fillRect(6, 1, 1, 5);
       g.fillRect(11, 1, 1, 5);
+    } else if (variant === 'artillery') {
+      // Широкая гаубица / мортира с красным ободком
+      g.fillStyle = c.dark;
+      g.fillRect(5, 0, 6, 7);
+      g.fillStyle = c.barrel;
+      g.fillRect(6, 0, 4, 6);
+      g.fillStyle = c.barrelLight;
+      g.fillRect(7, 0, 2, 5);
+      g.fillStyle = '#ff3b3b';
+      g.fillRect(5, 1, 6, 1);
+      // Упоры отдачи сзади
+      g.fillStyle = c.dark;
+      g.fillRect(4, 14, 2, 2);
+      g.fillRect(10, 14, 2, 2);
     } else if (variant === 'sniper') {
       // Длинный тонкий ствол + красный прицел
       g.fillStyle = c.dark;
@@ -234,6 +249,7 @@
     sprites.sniper = [makeTankSprite(TANK_COLORS.sniper, 0, 'sniper'), makeTankSprite(TANK_COLORS.sniper, 1, 'sniper')];
     sprites.sapper = [makeTankSprite(TANK_COLORS.sapper, 0, 'sapper'), makeTankSprite(TANK_COLORS.sapper, 1, 'sapper')];
     sprites.heavy = [makeTankSprite(TANK_COLORS.heavy, 0, 'heavy'), makeTankSprite(TANK_COLORS.heavy, 1, 'heavy')];
+    sprites.artillery = [makeTankSprite(TANK_COLORS.artillery, 0, 'artillery'), makeTankSprite(TANK_COLORS.artillery, 1, 'artillery')];
     sprites.miniboss = [makeTankSprite(TANK_COLORS.miniboss, 0, 'miniboss'), makeTankSprite(TANK_COLORS.miniboss, 1, 'miniboss')];
 
     // 4 тира внешнего вида танков игроков (0★..3★)
@@ -473,6 +489,51 @@
     g.fillRect(-1, -7, 2, 7);
     g.fillStyle = '#ffffff';
     g.fillRect(-1, -2, 2, 3);
+    g.restore();
+  }
+
+  // ---- Красный круг артудара (постепенно наливается и сходится к центру перед взрывом!) ----
+  function drawArtilleryStrike(g, st, time) {
+    var p = Math.max(0, Math.min(1, st.t / st.dur));
+    var x = Math.round(st.x);
+    var y = Math.round(st.y);
+    var r = st.r || 17;
+
+    g.save();
+    // Постепенно нарастающая красная заливка зоны поражения
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255, 38, 38, ' + (0.08 + p * 0.42) + ')';
+    g.fill();
+
+    // Внутренний растущий круг прогресса — когда доходит до края, происходит удар!
+    g.beginPath();
+    g.arc(x, y, Math.max(2, r * p), 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255, 90, 40, ' + (0.14 + p * 0.36) + ')';
+    g.fill();
+
+    // Внешнее кольцо прицела (мигает быстрее в последние 0.35 с)
+    var fastBlink = p > 0.72 && Math.floor(time * 24) % 2 === 0;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.lineWidth = p > 0.72 ? 2 : 1;
+    g.strokeStyle = fastBlink ? '#fff28a' : 'rgba(255, 65, 55, ' + (0.45 + p * 0.55) + ')';
+    g.stroke();
+
+    // Перекрестие в центре
+    g.fillStyle = fastBlink ? '#ffffff' : 'rgba(255, 110, 90, ' + (0.5 + p * 0.5) + ')';
+    g.fillRect(x - 4, y, 9, 1);
+    g.fillRect(x, y - 4, 1, 9);
+
+    // Летящий навесом снаряд (падает сверху в последнюю треть таймера)
+    if (p > 0.55) {
+      var fp = (p - 0.55) / 0.45;
+      var sy = y - Math.round((1 - fp) * 44);
+      g.fillStyle = '#ffd23f';
+      g.fillRect(x - 1, sy - 3, 3, 5);
+      g.fillStyle = '#ffffff';
+      g.fillRect(x, sy - 2, 1, 3);
+    }
     g.restore();
   }
 
@@ -810,6 +871,7 @@
     drawIce: drawIce,
     drawTree: drawTree,
     drawTurret: drawTurret,
+    drawArtilleryStrike: drawArtilleryStrike,
     drawEagle: drawEagle,
     drawExplosion: drawExplosion,
     drawScorch: drawScorch,

@@ -16,20 +16,72 @@
     { id: 5, theme: 'citadel', nameKey: 'ch_5', color: '#ff5d5d', music: 'boss' }
   ];
 
-  // Помощник сборки уровня с параметрами спавна и сложности
+  // Помощник сборки уровня с параметрами спавна, дополнительными фланговыми точками и сложностью
   function L(ch, name, nameRu, map, enemies, opts) {
     opts = opts || {};
     var theme = CHAPTERS[ch - 1].theme;
+    // Копируем базовые точки спавна и автоматически добавляем фланговые ворота (слева/справа и сверху),
+    // чтобы игроки не могли стоять на одной линии и абузить респавн!
+    var spawns = (opts.spawns || [[1, 0], [7, 0], [13, 0]]).map(function (c) { return [c[0], c[1]]; });
+    function hasSpawn(x, y) {
+      for (var i = 0; i < spawns.length; i++) if (spawns[i][0] === x && spawns[i][1] === y) return true;
+      return false;
+    }
+    function isOpen(x, y) {
+      if (y < 0 || y >= map.length || x < 0 || x >= map[y].length) return false;
+      var c = map[y].charAt(x);
+      return c === '.' || c === 'i' || c === 't';
+    }
+    // Добавляем дополнительные точки: 2 боковых фланга (x=0 и x=14, y=2..8) + доп. верхние
+    var flankCandidates = [
+      [0, 3], [14, 3], [0, 5], [14, 5], [0, 7], [14, 7],
+      [0, 2], [14, 2], [0, 4], [14, 4], [0, 6], [14, 6],
+      [4, 0], [10, 0], [2, 0], [12, 0]
+    ];
+    var addedLeft = false, addedRight = false;
+    for (var s = 0; s < spawns.length; s++) {
+      if (spawns[s][0] === 0 && spawns[s][1] >= 2) addedLeft = true;
+      if (spawns[s][0] === 14 && spawns[s][1] >= 2) addedRight = true;
+    }
+    for (var fi = 0; fi < flankCandidates.length && spawns.length < 6; fi++) {
+      var fx = flankCandidates[fi][0], fy = flankCandidates[fi][1];
+      if (hasSpawn(fx, fy) || !isOpen(fx, fy)) continue;
+      if (fx === 0 && fy >= 2) {
+        if (addedLeft && spawns.length >= 5) continue;
+        addedLeft = true;
+      }
+      if (fx === 14 && fy >= 2) {
+        if (addedRight && spawns.length >= 5) continue;
+        addedRight = true;
+      }
+      spawns.push([fx, fy]);
+    }
+
+    // Автоматически добавляем танк Артиллерия ('r') начиная со 2-й половины 1-й главы и дальше!
+    var enStr = enemies;
+    var hasBossEnd = enStr.charAt(enStr.length - 1) === 'B' || enStr.charAt(enStr.length - 1) === 'M';
+    var artCount = ch === 1 ? (enStr.length >= 17 ? 1 : 0) : (ch === 2 ? 2 : ch === 3 ? 2 : ch === 4 ? 3 : 3);
+    if (artCount > 0 && enStr.indexOf('r') < 0) {
+      var arr = enStr.split('');
+      var tail = hasBossEnd ? arr.pop() : null;
+      for (var ai = 0; ai < artCount; ai++) {
+        var pos = Math.min(arr.length, Math.floor((arr.length / (artCount + 1)) * (ai + 1)));
+        arr.splice(pos, 0, 'r');
+      }
+      if (tail) arr.push(tail);
+      enStr = arr.join('');
+    }
+
     return {
       chapter: ch,
       theme: opts.theme || theme,
       name: name,
       nameRu: nameRu,
       map: map,
-      enemies: enemies,
-      spawns: opts.spawns || [[1, 0], [7, 0], [13, 0]],
-      maxActive: opts.maxActive || (3 + Math.min(4, Math.floor(ch * 0.9))),
-      spawnRate: opts.spawnRate || Math.max(1.05, 2.35 - ch * 0.22),
+      enemies: enStr,
+      spawns: spawns,
+      maxActive: (opts.maxActive || (3 + Math.min(4, Math.floor(ch * 0.9)))) + 1,
+      spawnRate: Math.max(0.7, (opts.spawnRate || Math.max(1.05, 2.35 - ch * 0.22)) * 0.68),
       bossName: opts.bossName || null,
       bossNameRu: opts.bossNameRu || null,
       bossHp: opts.bossHp || 0

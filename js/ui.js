@@ -803,6 +803,13 @@
       }
     }
 
+    // 8.5. Красные круги артиллерийского удара (видны поверх леса и танков!)
+    if (S.artilleryStrikes && S.artilleryStrikes.length) {
+      for (i = 0; i < S.artilleryStrikes.length; i++) {
+        G.drawArtilleryStrike(ctx, S.artilleryStrikes[i], S.time);
+      }
+    }
+
     // 9. Пули
     for (i = 0; i < S.bullets.length; i++) drawBullet(ctx, S.bullets[i]);
 
@@ -998,6 +1005,16 @@
   function drawBullet(ctx, b) {
     var x = Math.round(b.x);
     var y = Math.round(b.y);
+    if (b.overWalls) {
+      // Навесной плазменный болт турели (летит поверх стен форта!)
+      ctx.fillStyle = 'rgba(90, 209, 255, 0.5)';
+      ctx.fillRect(x - 3, y - 3, 6, 6);
+      ctx.fillStyle = '#5ad1ff';
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+      return;
+    }
     var v = b.dir === 'up' || b.dir === 'down';
     var glow = b.side === 'player' ? 'rgba(255,210,63,0.4)' : b.side === 'ally' ? 'rgba(111,211,255,0.4)' : b.sniper ? 'rgba(255,40,100,0.55)' : 'rgba(255,90,60,0.38)';
     var main = b.side === 'player' ? (b.pierce ? '#fff18c' : '#ffd23f') : b.side === 'ally' ? '#6fd3ff' : b.sniper ? '#ff4080' : '#ff6a4d';
@@ -1234,7 +1251,7 @@
       }
 
       var stats = S.stageStats;
-      var types = ['basic', 'fast', 'power', 'armor', 'sniper', 'sapper', 'heavy', 'miniboss', 'boss'];
+      var types = ['basic', 'fast', 'power', 'armor', 'sniper', 'sapper', 'heavy', 'artillery', 'miniboss', 'boss'];
       var shown = [];
       for (var ti = 0; ti < types.length; ti++) {
         if ((stats.byType[types[ti]] || 0) > 0) shown.push(types[ti]);

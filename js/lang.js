@@ -98,6 +98,7 @@
     en_sniper: 'СНАЙПЕР',
     en_sapper: 'ПОДРЫВНИК',
     en_heavy: 'ТЯЖЁЛЫЙ',
+    en_artillery: 'АРТИЛЛЕРИЯ',
     en_miniboss: 'КОМАНДИР',
     en_boss: 'БОСС',
 
@@ -269,6 +270,7 @@
     en_sniper: 'SNIPER',
     en_sapper: 'SAPPER',
     en_heavy: 'HEAVY',
+    en_artillery: 'ARTILLERY',
     en_miniboss: 'COMMANDER',
     en_boss: 'BOSS',
 

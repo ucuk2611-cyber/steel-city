@@ -41,17 +41,18 @@
     left:  { x: -1, y: 0, a: -Math.PI / 2 }
   };
 
-  var CODES = { b: 'basic', f: 'fast', p: 'power', a: 'armor', s: 'sniper', d: 'sapper', h: 'heavy', M: 'miniboss', B: 'boss' };
+  var CODES = { b: 'basic', f: 'fast', p: 'power', a: 'armor', s: 'sniper', d: 'sapper', h: 'heavy', r: 'artillery', M: 'miniboss', B: 'boss' };
   var ENEMY = {
-    basic:    { speed: 50, hp: 1, score: 100, fire: 1.05, size: 16 },
-    fast:     { speed: 92, hp: 1, score: 200, fire: 0.95, size: 16 },
-    power:    { speed: 58, hp: 1, score: 300, fire: 0.62, size: 16 },
-    armor:    { speed: 46, hp: 3, score: 400, fire: 0.90, size: 16 },
-    sniper:   { speed: 48, hp: 1, score: 450, fire: 1.70, size: 16 },
-    sapper:   { speed: 56, hp: 2, score: 350, fire: 0.72, size: 16 },
-    heavy:    { speed: 42, hp: 4, score: 600, fire: 0.95, size: 16 },
-    miniboss: { speed: 50, hp: 10, score: 1500, fire: 0.75, size: 16 },
-    boss:     { speed: 34, hp: 20, score: 3000, fire: 0.88, size: 32 }
+    basic:     { speed: 52, hp: 1, score: 100, fire: 1.05, size: 16 },
+    fast:      { speed: 94, hp: 1, score: 200, fire: 0.95, size: 16 },
+    power:     { speed: 60, hp: 1, score: 300, fire: 0.62, size: 16 },
+    armor:     { speed: 48, hp: 3, score: 400, fire: 0.90, size: 16 },
+    sniper:    { speed: 48, hp: 1, score: 450, fire: 1.70, size: 16 },
+    sapper:    { speed: 58, hp: 2, score: 350, fire: 0.72, size: 16 },
+    heavy:     { speed: 44, hp: 4, score: 600, fire: 0.95, size: 16 },
+    artillery: { speed: 38, hp: 2, score: 550, fire: 3.30, size: 16 },
+    miniboss:  { speed: 52, hp: 10, score: 1500, fire: 0.75, size: 16 },
+    boss:      { speed: 36, hp: 20, score: 3000, fire: 0.88, size: 32 }
   };
 
   var PLAYER_SPEED = 78;
@@ -106,7 +107,7 @@
 
   var field = null;
   var players = [], tanks = [], bullets = [], powerups = [], particles = [], effects = [], popups = [];
-  var scorches = [], tracks = [];
+  var scorches = [], tracks = [], artilleryStrikes = [];
   var spawnQueue = [], spawnWarnings = [], spawnTimer = 0, spawnCount = 0, squadCounter = 0;
   var baseCell = { x: 7, y: 14 }, baseWalls = [], baseAlive = true, baseDestroyed = false, baseWallsDamaged = false;
   var playerSpawns = [], spawnPoints = [];
@@ -389,9 +390,9 @@
 
   function resetWorldLists() {
     tanks = []; bullets = []; powerups = []; particles = []; effects = []; popups = [];
-    scorches = []; tracks = []; spawnQueue = []; spawnWarnings = [];
+    scorches = []; tracks = []; artilleryStrikes = []; spawnQueue = []; spawnWarnings = [];
     freezeTimer = 0; baseShieldTimer = 0; shake = 0; airStrike = null; toast = null; coinFlash = 0;
-    spawnCount = 0; squadCounter = 0; spawnTimer = 0.6; hitStop = 0;
+    spawnCount = 0; squadCounter = 0; spawnTimer = 0.35; hitStop = 0;
     baseWallsDamaged = false; stageDeaths = 0; stageStats = resetStageStats();
     baseTurret = null;
   }
@@ -573,8 +574,8 @@
       kind: 'enemy', side: 'enemy', team: 'evil', type: type, isBoss: isBoss,
       x: x, y: y, dir: 'down', size: stats.size || 16,
       speed: stats.speed, hp: hp, maxHp: hp, alive: true,
-      fireCd: 0.4, think: 0.25 + Math.random() * 0.35, blocked: false,
-      anim: 0, spawn: isBoss ? 1.1 : 0.85, shield: 0, invuln: 0, hitFlash: 0,
+      fireCd: 0.35, think: 0.2 + Math.random() * 0.3, blocked: false,
+      anim: 0, spawn: isBoss ? 0.9 : 0.45, shield: isBoss ? 1.2 : 0.85, invuln: 0, hitFlash: 0,
       recoil: 0, muzzle: 0, isBonus: false, aimTimer: 0, aimLine: null, phase2: false
     };
   }
@@ -994,17 +995,18 @@
     for (var i = 0; i < bullets.length; i++) {
       var b = bullets[i];
       if (!b.alive) continue;
-      var d = DIR[b.dir];
       var dist = b.speed * dt;
       var steps = Math.max(1, Math.ceil(dist / 3));
       var stepLen = dist / steps;
+      var vx = b.vx != null ? b.vx : DIR[b.dir].x;
+      var vy = b.vy != null ? b.vy : DIR[b.dir].y;
 
       for (var s = 0; s < steps && b.alive; s++) {
-        b.x += d.x * stepLen;
-        b.y += d.y * stepLen;
+        b.x += vx * stepLen;
+        b.y += vy * stepLen;
         if (b.x < 0 || b.y < 0 || b.x > FW || b.y > FH) { b.alive = false; break; }
-        if (bulletHitsTile(b)) {
-          if (b.alive) { d = DIR[b.dir]; continue; } // рикошет!
+        if (!b.overWalls && bulletHitsTile(b)) {
+          if (b.alive) { vx = DIR[b.dir].x; vy = DIR[b.dir].y; continue; } // рикошет!
           break;
         }
         if (bulletHitsTank(b)) { b.alive = false; break; }
@@ -1311,36 +1313,95 @@
     }
   }
 
-  function updateBaseTurret(dt) {
-    if (!baseTurret || !baseAlive) return;
-    baseTurret.cd -= dt;
-    var best = null, bestD = 175;
-    for (var i = 0; i < tanks.length; i++) {
-      var e = tanks[i];
-      if (e.kind !== 'enemy' || !e.alive || e.spawn > 0) continue;
-      var d = Math.hypot((e.x + 8) - baseTurret.x, (e.y + 8) - baseTurret.y);
-      if (d < bestD) { bestD = d; best = e; }
-    }
-    if (!best) return;
-    var dx = (best.x + 8) - baseTurret.x;
-    var dy = (best.y + 8) - baseTurret.y;
-    baseTurret.angle = Math.atan2(dy, dx) + Math.PI / 2;
-    if (baseTurret.cd <= 0) {
-      var dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-      bullets.push({
-        x: baseTurret.x + DIR[dir].x * 10, y: baseTurret.y + DIR[dir].y * 10,
-        dir: dir, speed: 245, side: 'ally', team: 'good', owner: baseTurret,
-        pierce: false, bounces: 0, sniper: false, alive: true, pIdx: 0
-      });
-      A.shoot();
-      baseTurret.cd = Math.max(0.45, 1.15 - (endlessPerks.turret || 1) * 0.2);
+  // ---- Навесные удары танка Артиллерия (красный круг -> смертельный взрыв!) ----
+
+  function fireArtillery(e, tx, ty) {
+    e.recoil = 1;
+    e.muzzle = 0.12;
+    A.enemyShoot();
+    // Ограничиваем цель пределами поля
+    tx = Math.max(12, Math.min(FW - 12, tx));
+    ty = Math.max(12, Math.min(FH - 12, ty));
+    artilleryStrikes.push({ x: tx, y: ty, r: 17, t: 0, dur: 1.55, owner: e });
+  }
+
+  function updateArtilleryStrikes(dt) {
+    for (var i = artilleryStrikes.length - 1; i >= 0; i--) {
+      var st = artilleryStrikes[i];
+      st.t += dt;
+      if (st.t < st.dur) continue;
+
+      artilleryStrikes.splice(i, 1);
+      explosion(st.x, st.y, 1.85);
+      addScorch(st.x, st.y);
+      A.barrel();
+      shake = Math.max(shake, 6);
+
+      // Если танк игрока или союзника стоит внутри красного круга — он мгновенно умирает (если нет щита/invuln)!
+      for (var tIdx = 0; tIdx < tanks.length; tIdx++) {
+        var tk = tanks[tIdx];
+        if (!tk.alive || tk.spawn > 0 || tk.team !== 'good') continue;
+        var dist = Math.hypot((tk.x + 8) - st.x, (tk.y + 8) - st.y);
+        if (dist <= st.r + 5) {
+          if (tk.shield > 0 || tk.invuln > 0) {
+            spark(tk.x + 8, tk.y + 8, '#9ce7ff', 10);
+            A.steel();
+          } else if (tk.kind === 'player') {
+            killPlayer(tk);
+          } else if (tk.kind === 'ally') {
+            tk.alive = false;
+            explosion(tk.x + 8, tk.y + 8, 1.2);
+          }
+        }
+      }
+
+      // Детонируем взрывную бочку, если удар пришёлся рядом с ней (орла не трогаем!)
+      var gcx = Math.floor(st.x / 16), gcy = Math.floor(st.y / 16);
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          var nx = gcx + dx, ny = gcy + dy;
+          if (inField(nx, ny) && field.type[cellIndex(nx, ny)] === T.BARREL) {
+            detonateBarrel(nx, ny, -1);
+          }
+        }
+      }
     }
   }
 
-  // ---- Проработанная механика спавна (телеграф + отряды + умный выбор ворот) ----
+  function updateBaseTurret(dt) {
+    if (!baseTurret || !baseAlive) return;
+    baseTurret.cd -= dt;
+    var best = null, bestD = 235;
+    for (var i = 0; i < tanks.length; i++) {
+      var e = tanks[i];
+      if (e.kind !== 'enemy' || !e.alive || e.spawn > 0) continue;
+      var half = (e.size || 16) / 2;
+      var d = Math.hypot((e.x + half) - baseTurret.x, (e.y + half) - baseTurret.y);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    if (!best) return;
+    var bHalf = (best.size || 16) / 2;
+    var dx = (best.x + bHalf) - baseTurret.x;
+    var dy = (best.y + bHalf) - baseTurret.y;
+    var len = Math.max(1, Math.hypot(dx, dy));
+    baseTurret.angle = Math.atan2(dy, dx) + Math.PI / 2;
+    if (baseTurret.cd <= 0) {
+      // Турель на форте стреляет поверх своих кирпичных стен (overWalls: true) по точному 360° вектору!
+      bullets.push({
+        x: baseTurret.x + (dx / len) * 10, y: baseTurret.y + (dy / len) * 10,
+        dir: 'up', vx: dx / len, vy: dy / len, overWalls: true,
+        speed: 295, side: 'ally', team: 'good', owner: baseTurret,
+        pierce: false, bounces: 0, sniper: false, alive: true, pIdx: 0
+      });
+      A.shoot();
+      baseTurret.cd = Math.max(0.38, 1.0 - (endlessPerks.turret || 1) * 0.18);
+    }
+  }
+
+  // ---- Проработанная анти-кемп механика спавна (быстрее + фланговые ворота + залпы по 2!) ----
 
   function queueSpawn(x, y, type, isBonus) {
-    spawnWarnings.push({ x: x, y: y, type: type, isBonus: !!isBonus, t: type === 'boss' ? 1.4 : 0.95 });
+    spawnWarnings.push({ x: x, y: y, type: type, isBonus: !!isBonus, t: type === 'boss' ? 1.05 : 0.45 });
   }
 
   function pickSmartSpawnPoint(isBoss) {
@@ -1350,7 +1411,6 @@
       if (tankFits(Math.floor(GW / 2) * 16, 0, null, 32)) return { x: Math.floor(GW / 2) * 16, y: 0 };
       return null;
     }
-    // Фильтруем свободные спавн-пады и предпочитаем не прямо на голове у игрока
     var free = [];
     for (var i = 0; i < spawnPoints.length; i++) {
       var pt = spawnPoints[i];
@@ -1368,14 +1428,13 @@
       free.push({ pt: pt, dist: minPlayerDist });
     }
     if (!free.length) return null;
-    // Предпочитаем точки дальше 40px от игрока (честный спавн!)
-    var safe = free.filter(function (f) { return f.dist > 44; });
-    var pool = safe.length ? safe : free;
-    return pool[Math.floor(Math.random() * pool.length)].pt;
+    // Сортируем ворота от самых дальних от игроков к ближайшим — нельзя кемпить спавн!
+    free.sort(function (a, b) { return b.dist - a.dist; });
+    var topK = Math.min(free.length, Math.max(2, Math.ceil(free.length * 0.6)));
+    return free[Math.floor(Math.random() * topK)].pt;
   }
 
   function updateSpawner(dt) {
-    // 1. Обработка телеграфированных предупреждений -> реальный спавн
     for (var i = spawnWarnings.length - 1; i >= 0; i--) {
       var sw = spawnWarnings[i];
       sw.t -= dt;
@@ -1388,7 +1447,7 @@
           A.spawn();
           spawnWarnings.splice(i, 1);
         } else {
-          sw.t = 0.25; // подождать, пока освободится
+          sw.t = 0.2;
         }
       }
     }
@@ -1398,13 +1457,16 @@
     if (runKind === 'endless') {
       spawnTimer -= dt;
       if (spawnTimer > 0) return;
-      var maxActE = Math.min(9, 4 + Math.floor(endlessWave / 2) + (coopCount() === 2 ? 1 : 0));
+      var maxActE = Math.min(10, 5 + Math.floor(endlessWave / 2) + (coopCount() === 2 ? 2 : 0));
       if (activeAll >= maxActE) return;
-      var pt = pickSmartSpawnPoint(false);
-      if (!pt) { spawnTimer = 0.25; return; }
-      queueSpawn(pt.x, pt.y, endlessEnemyType(), spawnCount % 4 === 3);
-      spawnCount++;
-      spawnTimer = Math.max(0.65, 2.0 - endlessWave * 0.1) * (0.78 + Math.random() * 0.45);
+      var burstE = activeAll <= maxActE - 2 ? 2 : 1;
+      for (var be = 0; be < burstE; be++) {
+        var pt = pickSmartSpawnPoint(false);
+        if (!pt) break;
+        queueSpawn(pt.x, pt.y, endlessEnemyType(), spawnCount % 4 === 3);
+        spawnCount++;
+      }
+      spawnTimer = Math.max(0.55, 1.65 - endlessWave * 0.09) * (0.78 + Math.random() * 0.4);
       return;
     }
 
@@ -1412,47 +1474,56 @@
     spawnTimer -= dt;
     if (spawnTimer > 0) return;
 
-    var maxAct = (level ? level.maxActive : 4) + (coopCount() === 2 ? 1 : 0);
+    var maxAct = (level ? level.maxActive : 5) + (coopCount() === 2 ? 2 : 0);
     if (activeAll >= maxAct) return;
 
-    var nextCode = spawnQueue[0];
-    var isBoss = nextCode === 'B';
-    // Перед выходом Босса даём небольшую драматическую паузу, пока на поле <= 2 врагов
-    if (isBoss && activeAll > 2) return;
+    // Если на поле мало врагов — выпускаем сразу по 2 танка из разных точек (анти-кемп!)
+    var burst = (spawnQueue.length >= 2 && spawnQueue[0] !== 'B' && spawnQueue[1] !== 'B' && activeAll <= maxAct - 2) ? 2 : 1;
+    var spawnedAny = false;
 
-    var spot = pickSmartSpawnPoint(isBoss);
-    if (!spot) { spawnTimer = 0.25; return; }
+    for (var bIdx = 0; bIdx < burst; bIdx++) {
+      if (!spawnQueue.length) break;
+      var nextCode = spawnQueue[0];
+      var isBoss = nextCode === 'B';
+      if (isBoss && (countEnemies() + spawnWarnings.length) > 2) break;
 
-    spawnQueue.shift();
-    var type = CODES[nextCode] || 'basic';
-    var isBonus = !isBoss && (spawnCount % 4 === 3 || type === 'miniboss');
-    queueSpawn(spot.x, spot.y, type, isBonus);
-    spawnCount++;
-    squadCounter++;
+      var spot = pickSmartSpawnPoint(isBoss);
+      if (!spot) break;
 
-    if (isBoss) {
-      A.bossWarn();
-      toast = { text: t('bossIncoming'), t: 2.2, color: '#ff5d5d' };
-      A.startMusic('boss');
+      spawnQueue.shift();
+      var type = CODES[nextCode] || 'basic';
+      var isBonus = !isBoss && (spawnCount % 4 === 3 || type === 'miniboss');
+      queueSpawn(spot.x, spot.y, type, isBonus);
+      spawnCount++;
+      squadCounter++;
+      spawnedAny = true;
+
+      if (isBoss) {
+        A.bossWarn();
+        toast = { text: t('bossIncoming'), t: 2.2, color: '#ff5d5d' };
+        A.startMusic('boss');
+        break;
+      }
     }
 
-    var baseRate = level ? level.spawnRate : 1.9;
-    // Пауза между волнами каждые 6 танков (ритм отрядов!)
+    if (!spawnedAny) { spawnTimer = 0.2; return; }
+
+    var baseRate = (level ? level.spawnRate : 1.3) * (coopCount() === 2 ? 0.8 : 1.0);
     if (squadCounter >= 6 && spawnQueue.length > 0) {
       squadCounter = 0;
-      spawnTimer = baseRate + 1.5;
+      spawnTimer = baseRate + 0.65;
     } else {
-      spawnTimer = baseRate * (0.8 + Math.random() * 0.4);
+      spawnTimer = baseRate * (0.75 + Math.random() * 0.4);
     }
   }
 
   function endlessEnemyType() {
     var w = endlessWave;
     var pool = ['basic', 'fast', 'power'];
-    if (w >= 2) pool.push('armor', 'sniper');
-    if (w >= 3) pool.push('sapper', 'fast');
-    if (w >= 4) pool.push('heavy', 'armor', 'sniper');
-    if (w >= 6) pool.push('heavy', 'sapper', 'power');
+    if (w >= 2) pool.push('armor', 'sniper', 'artillery');
+    if (w >= 3) pool.push('sapper', 'fast', 'artillery');
+    if (w >= 4) pool.push('heavy', 'armor', 'sniper', 'artillery');
+    if (w >= 6) pool.push('heavy', 'sapper', 'power', 'artillery');
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
@@ -1658,7 +1729,7 @@
       GW: GW, GH: GH, T: T, field: field, baseCell: baseCell,
       players: players, tanks: tanks, audio: A,
       dirOpen: dirOpen, tryMove: tryMove, snapTurn: snapTurn, alignTank: alignTank,
-      fireTank: fireTank, onBossPhase2: onBossPhase2
+      fireTank: fireTank, fireArtillery: fireArtillery, onBossPhase2: onBossPhase2
     };
   }
 
@@ -1716,6 +1787,7 @@
     }
 
     updateBaseTurret(dt);
+    updateArtilleryStrikes(dt);
     updateBullets(dt);
     updatePowerups(dt);
     updateSpawner(dt);
@@ -2066,7 +2138,7 @@
       level: level, theme: currentTheme, bgCurrent: bgCurrent,
       score: score, lives: lives, players: players, tanks: tanks, bullets: bullets,
       powerups: powerups, particles: particles, effects: effects, popups: popups,
-      scorches: scorches, tracks: tracks, field: field, baseCell: baseCell, baseAlive: baseAlive,
+      scorches: scorches, tracks: tracks, artilleryStrikes: artilleryStrikes, field: field, baseCell: baseCell, baseAlive: baseAlive,
       baseShieldTimer: baseShieldTimer, freezeTimer: freezeTimer, airStrike: airStrike,
       spawnPoints: spawnPoints, spawnQueue: spawnQueue, spawnWarnings: spawnWarnings,
       enemiesAlive: countEnemies(), activeBoss: getActiveBoss(), baseTurret: baseTurret,

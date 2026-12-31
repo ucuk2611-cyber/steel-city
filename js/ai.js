@@ -251,6 +251,54 @@
   }
 
   function updateEnemy(W, e, dt) {
+    // Артиллерия: охотится ТОЛЬКО за танками (игроками и союзником) и бьёт навесом через стены!
+    if (e.type === 'artillery') {
+      if (e.fireCd > 0) e.fireCd -= dt;
+      // Ищем ближайший живой танк команды 'good'
+      var tgt = null, bestD = 1e9;
+      for (var ti = 0; ti < W.tanks.length; ti++) {
+        var c = W.tanks[ti];
+        if (!c.alive || c.team !== 'good' || c.spawn > 0) continue;
+        var dd = Math.hypot(c.x - e.x, c.y - e.y);
+        if (dd < bestD) { bestD = dd; tgt = c; }
+      }
+
+      if (tgt && e.fireCd <= 0 && bestD <= 230) {
+        // Поворачиваемся примерно в сторону цели и выпускаем навесной удар!
+        var ddx = tgt.x - e.x, ddy = tgt.y - e.y;
+        e.dir = Math.abs(ddx) > Math.abs(ddy) ? (ddx > 0 ? 'right' : 'left') : (ddy > 0 ? 'down' : 'up');
+        W.snapTurn(e);
+        if (W.fireArtillery) W.fireArtillery(e, tgt.x + 8, tgt.y + 8);
+        e.fireCd = 3.2 + Math.random() * 1.1;
+        return;
+      }
+
+      // Держим среднюю дистанцию (если слишком далеко — сближается с игроками, если вплотную — отходит/флангует)
+      e.think -= dt;
+      if (e.think <= 0 || e.blocked) {
+        if (tgt && bestD < 64) {
+          // Отступаем от игрока, чтобы не стоять в упор
+          var away = [];
+          if (e.x < tgt.x) away.push('left'); else away.push('right');
+          if (e.y < tgt.y) away.push('up'); else away.push('down');
+          var picked = null;
+          for (var ai = 0; ai < away.length; ai++) if (W.dirOpen(e, away[ai])) { picked = away[ai]; break; }
+          e.dir = picked || pickFlowDir(W, e, flows.toPlayers || flows.toBase, 1.4);
+        } else {
+          e.dir = pickFlowDir(W, e, flows.toPlayers || flows.toBase, 1.0);
+        }
+        W.snapTurn(e);
+        e.think = 0.55 + Math.random() * 0.6;
+        e.blocked = false;
+      }
+
+      var awant = e.speed * dt;
+      var amoved = W.tryMove(e, e.dir, awant);
+      if (amoved < awant * 0.45) e.blocked = true;
+      else { e.anim += dt * 14; W.alignTank(e, dt); }
+      return;
+    }
+
     // Снайпер в фазе прицеливания (рисует лазер перед выстрелом)
     if (e.type === 'sniper' && e.aimTimer > 0) {
       e.aimTimer -= dt;
