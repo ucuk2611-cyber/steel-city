@@ -1314,8 +1314,9 @@
     if (S.mode === 'perk') {
       ctx.fillStyle = 'rgba(4, 7, 13, 0.86)';
       ctx.fillRect(0, 0, S.CW, S.CH);
+      var locked = (S.perkLock || 0) > 0;
       drawText(ctx, S.t('wave') + ' ' + S.endlessWave + ' — ' + S.t('perkTitle'), cx, cy - 84, '#ffd23f', 2, { align: 'center', shadow: '#000' });
-      drawText(ctx, S.t('perkHint'), cx, cy - 60, '#93a3ba', 1, { align: 'center' });
+      drawText(ctx, locked ? (S.t('wait') + ' ' + S.perkLock.toFixed(1) + 'S') : S.t('perkHint'), cx, cy - 60, locked ? '#ff9f43' : '#93a3ba', 1, { align: 'center' });
 
       var cards = S.perkChoices;
       var cardW = Math.min(144, Math.floor((S.CW - 40) / 3));
@@ -1330,11 +1331,11 @@
         var sel = pi === S.perkIndex;
         ctx.fillStyle = sel ? '#1d2d42' : '#0f1724';
         ctx.fillRect(kx, cardY, cardW, cardH);
-        ctx.fillStyle = sel ? '#ffd23f' : '#3a4c63';
+        ctx.fillStyle = locked ? '#3b4759' : (sel ? '#ffd23f' : '#3a4c63');
         ctx.fillRect(kx, cardY, cardW, 1); ctx.fillRect(kx, cardY + cardH - 1, cardW, 1);
         ctx.fillRect(kx, cardY, 1, cardH); ctx.fillRect(kx + cardW - 1, cardY, 1, cardH);
 
-        drawText(ctx, '[' + (pi + 1) + ']', kx + 6, cardY + 6, sel ? '#ffd23f' : '#6c7c94', 1);
+        drawText(ctx, '[' + (pi + 1) + ']', kx + 6, cardY + 6, locked ? '#4a5669' : (sel ? '#ffd23f' : '#6c7c94'), 1);
         G.drawPowerup(ctx, pk.icon, kx + Math.round(cardW / 2) - 8, cardY + 14, null);
         drawText(ctx, S.t('pk_' + pk.id + '_n'), kx + cardW / 2, cardY + 38, sel ? '#ffd23f' : '#e8edf6', 1, { align: 'center' });
 

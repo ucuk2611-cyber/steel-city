@@ -102,7 +102,7 @@
   var customPlayMap = null;
 
   var score = 0, lives = 2, earnedCoins = 0, runStars = [0, 0];
-  var endlessWave = 1, endlessKills = 0, endlessPerks = {}, perkChoices = [], perkIndex = 0;
+  var endlessWave = 1, endlessKills = 0, endlessPerks = {}, perkChoices = [], perkIndex = 0, perkLock = 0;
   var vampKills = 0, runBonusHp = 0;
 
   var field = null;
@@ -1273,11 +1273,13 @@
     var pool = PERK_POOL.slice().sort(function () { return Math.random() - 0.5; });
     perkChoices = pool.slice(0, 3);
     perkIndex = 0;
+    perkLock = 2.0;
     mode = 'perk';
     A.perk();
   }
 
   function applyPerk(idx) {
+    if (perkLock > 0) return;
     var pk = perkChoices[idx];
     if (!pk) return;
     endlessPerks[pk.id] = (endlessPerks[pk.id] || 0) + 1;
@@ -1683,6 +1685,7 @@
       return;
     }
     if (mode === 'editor' || mode === 'pause' || mode === 'perk') {
+      if (mode === 'perk' && perkLock > 0) perkLock = Math.max(0, perkLock - dt);
       if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
       A.setEngineActive(false);
       return;
@@ -2146,7 +2149,7 @@
       inventory: inventory, abilityOrder: ABILITY_ORDER, abilityColors: ABILITY_COLORS,
       abilityActive: abilityActive, abilityFrac: abilityFrac, isBaseWall: isBaseWall,
       endlessWave: endlessWave, endlessKills: endlessKills, endlessPerks: endlessPerks,
-      perkChoices: perkChoices, perkIndex: perkIndex,
+      perkChoices: perkChoices, perkIndex: perkIndex, perkLock: perkLock,
       stageStats: stageStats, stageStars: stageStars,
       introTitle: introTitle, introSub: introSub,
       titleItems: titleItems(), menuIndex: menuIndex,
