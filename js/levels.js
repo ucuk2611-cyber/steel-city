@@ -80,8 +80,8 @@
       map: map,
       enemies: enStr,
       spawns: spawns,
-      maxActive: (opts.maxActive || (3 + Math.min(4, Math.floor(ch * 0.9)))) + 1,
-      spawnRate: Math.max(0.7, (opts.spawnRate || Math.max(1.05, 2.35 - ch * 0.22)) * 0.68),
+      maxActive: opts.maxActive || (3 + Math.min(4, Math.floor(ch * 0.9))),
+      spawnRate: Math.max(0.9, (opts.spawnRate || Math.max(1.05, 2.35 - ch * 0.22)) * 0.85),
       bossName: opts.bossName || null,
       bossNameRu: opts.bossNameRu || null,
       bossHp: opts.bossHp || 0

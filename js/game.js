@@ -575,7 +575,7 @@
       x: x, y: y, dir: 'down', size: stats.size || 16,
       speed: stats.speed, hp: hp, maxHp: hp, alive: true,
       fireCd: 0.35, think: 0.2 + Math.random() * 0.3, blocked: false,
-      anim: 0, spawn: isBoss ? 0.9 : 0.45, shield: isBoss ? 1.2 : 0.85, invuln: 0, hitFlash: 0,
+      anim: 0, spawn: isBoss ? 0.9 : 0.55, shield: isBoss ? 1.1 : 0.7, invuln: 0, hitFlash: 0,
       recoil: 0, muzzle: 0, isBonus: false, aimTimer: 0, aimLine: null, phase2: false
     };
   }
@@ -1401,7 +1401,7 @@
   // ---- Проработанная анти-кемп механика спавна (быстрее + фланговые ворота + залпы по 2!) ----
 
   function queueSpawn(x, y, type, isBonus) {
-    spawnWarnings.push({ x: x, y: y, type: type, isBonus: !!isBonus, t: type === 'boss' ? 1.05 : 0.45 });
+    spawnWarnings.push({ x: x, y: y, type: type, isBonus: !!isBonus, t: type === 'boss' ? 1.15 : 0.6 });
   }
 
   function pickSmartSpawnPoint(isBoss) {
@@ -1457,16 +1457,16 @@
     if (runKind === 'endless') {
       spawnTimer -= dt;
       if (spawnTimer > 0) return;
-      var maxActE = Math.min(10, 5 + Math.floor(endlessWave / 2) + (coopCount() === 2 ? 2 : 0));
+      var maxActE = Math.min(8, 4 + Math.floor(endlessWave / 2) + (coopCount() === 2 ? 1 : 0));
       if (activeAll >= maxActE) return;
-      var burstE = activeAll <= maxActE - 2 ? 2 : 1;
+      var burstE = activeAll <= 1 ? 2 : 1;
       for (var be = 0; be < burstE; be++) {
         var pt = pickSmartSpawnPoint(false);
         if (!pt) break;
         queueSpawn(pt.x, pt.y, endlessEnemyType(), spawnCount % 4 === 3);
         spawnCount++;
       }
-      spawnTimer = Math.max(0.55, 1.65 - endlessWave * 0.09) * (0.78 + Math.random() * 0.4);
+      spawnTimer = Math.max(0.75, 1.95 - endlessWave * 0.08) * (0.82 + Math.random() * 0.38);
       return;
     }
 
@@ -1474,11 +1474,11 @@
     spawnTimer -= dt;
     if (spawnTimer > 0) return;
 
-    var maxAct = (level ? level.maxActive : 5) + (coopCount() === 2 ? 2 : 0);
+    var maxAct = (level ? level.maxActive : 4) + (coopCount() === 2 ? 1 : 0);
     if (activeAll >= maxAct) return;
 
-    // Если на поле мало врагов — выпускаем сразу по 2 танка из разных точек (анти-кемп!)
-    var burst = (spawnQueue.length >= 2 && spawnQueue[0] !== 'B' && spawnQueue[1] !== 'B' && activeAll <= maxAct - 2) ? 2 : 1;
+    // Залп по 2 танка только если поле почти пустое (<= 1 врага), дальше — по одному с разных ворот
+    var burst = (spawnQueue.length >= 2 && spawnQueue[0] !== 'B' && spawnQueue[1] !== 'B' && activeAll <= 1) ? 2 : 1;
     var spawnedAny = false;
 
     for (var bIdx = 0; bIdx < burst; bIdx++) {
@@ -1506,14 +1506,14 @@
       }
     }
 
-    if (!spawnedAny) { spawnTimer = 0.2; return; }
+    if (!spawnedAny) { spawnTimer = 0.25; return; }
 
-    var baseRate = (level ? level.spawnRate : 1.3) * (coopCount() === 2 ? 0.8 : 1.0);
+    var baseRate = (level ? level.spawnRate : 1.6) * (coopCount() === 2 ? 0.9 : 1.0);
     if (squadCounter >= 6 && spawnQueue.length > 0) {
       squadCounter = 0;
-      spawnTimer = baseRate + 0.65;
+      spawnTimer = baseRate + 0.95;
     } else {
-      spawnTimer = baseRate * (0.75 + Math.random() * 0.4);
+      spawnTimer = baseRate * (0.8 + Math.random() * 0.4);
     }
   }
 
