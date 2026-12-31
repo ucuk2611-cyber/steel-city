@@ -1,0 +1,53 @@
+{
+  "name": "steel-city",
+  "productName": "Steel City",
+  "version": "3.0.0",
+  "author": "ucuk2611-cyber",
+  "description": "Steel City 3.0 — пиксельная танковая аркада в духе Battle City (50 уровней, боссы, Endless, кооп на 2 геймпада, редактор карт)",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.steelcity.game",
+    "productName": "Steel City",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron-main.js",
+      "index.html",
+      "styles.css",
+      "js/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "shortcutName": "Steel City",
+      "artifactName": "Steel-City-${version}-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "Steel-City-${version}-Portable.exe"
+    }
+  }
+}
