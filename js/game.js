@@ -976,7 +976,7 @@
           pIdx: isPlayer ? tk.index : -1
         });
       }
-      if (isPlayer) A.shoot();
+      if (isPlayer) { A.shoot(); INP.rumble(tk.index, 0.14, 0.06, 45); }
       else if (opts.sniper) A.sniperShot();
       else A.enemyShoot();
     }
@@ -1136,7 +1136,7 @@
     p.hp--;
     p.hitFlash = 0.2;
     p.invuln = 1.1;
-    if (p.hp > 0) { A.hit(); spark(b.x, b.y, '#ffd23f', 7); shake = Math.max(shake, 2.5); }
+    if (p.hp > 0) { A.hit(); spark(b.x, b.y, '#ffd23f', 7); shake = Math.max(shake, 2.5); INP.rumble(p.index, 0.45, 0.55, 130); }
     else killPlayer(p);
   }
 
@@ -1227,6 +1227,7 @@
     A.explode(true);
     shake = Math.max(shake, 6);
     hitStop = Math.max(hitStop, 0.05);
+    INP.rumble(p.index, 0.8, 0.95, 280);
 
     if (lives > 0) { lives--; p.respawn = 1.6; p.out = false; }
     else { p.out = true; p.respawn = 0; }
@@ -1244,6 +1245,7 @@
     field.type[cellIndex(baseCell.x, baseCell.y)] = T.BASE_DEAD;
     explosion(baseCell.x * 16 + 8, baseCell.y * 16 + 8, 2.5);
     A.explode(true); shake = 10; hitStop = 0.08;
+    INP.rumble(-1, 0.9, 1.0, 380);
     mode = 'basefall'; timer = 2.0;
   }
 
@@ -1605,6 +1607,7 @@
 
     if (mode === 'title' || mode === 'levels' || mode === 'upgrades') {
       UI.updateMenuBackdrop(dt, CW, CH, time);
+      if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
       A.setEngineActive(false);
       return;
     }
@@ -2047,7 +2050,12 @@
       A.buy();
     },
     editorCode: openCodeModal,
-    editorPlay: function () { startCustom(exportEditorMap()); }
+    editorPlay: function () { startCustom(exportEditorMap()); },
+    swapPads: function () {
+      INP.swapGamepads();
+      toast = { text: t('padSwap'), t: 1.6, color: '#5ad1ff' };
+      A.menuMove();
+    }
   };
 
   function renderFrame() {
@@ -2072,6 +2080,7 @@
       titleItems: titleItems(), menuIndex: menuIndex,
       levelChapter: levelChapter, levelIndex: levelIndex, upgradeIndex: upgradeIndex,
       editor: editor, profile: profile, coarsePointer: coarsePointer || forceTouch,
+      pads: INP.getConnectedPads(),
       t: t, levelName: levelName, hitRegions: hitRegions, abilitySlots: abilitySlots,
       actions: actions
     });
@@ -2134,6 +2143,36 @@
       onMenuDir: menuMoveByDir,
       onMenuActivate: menuActivate,
       onMenuBack: menuBack,
+      onChapterStep: function (delta) {
+        levelChapter = (levelChapter + delta + 5) % 5;
+        levelIndex = levelChapter * 10;
+        A.menuMove();
+      },
+      onEnableCoop: function () {
+        if (profile.players !== 2) {
+          profile.players = 2;
+          PROF.save();
+          toast = { text: t('pad2On'), t: 1.8, color: '#8ce06a' };
+          A.buy();
+        }
+      },
+      onPadSwapped: function () {
+        toast = { text: t('padSwap'), t: 1.6, color: '#5ad1ff' };
+        A.menuMove();
+      },
+      onPadChange: function (slot, connected) {
+        if (connected) {
+          if (slot === 1 && profile.players !== 2 && (mode === 'title' || mode === 'levels' || mode === 'upgrades')) {
+            profile.players = 2;
+            PROF.save();
+          }
+          toast = { text: t(slot === 0 ? 'pad1On' : 'pad2On'), t: 2.0, color: '#8ce06a' };
+          INP.rumble(slot, 0.35, 0.25, 110);
+          A.powerup();
+        } else {
+          toast = { text: t('padOff'), t: 1.5, color: '#ff7a6a' };
+        }
+      },
       onMenuKey: function (code) {
         if (code === 'KeyL') { setLanguage(lang === 'ru' ? 'en' : 'ru'); return; }
         if (code === 'Escape' || code === 'Backspace') { menuBack(); return; }

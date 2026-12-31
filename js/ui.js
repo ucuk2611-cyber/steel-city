@@ -378,6 +378,30 @@
 
     drawText(ctx, S.t('menuHint'), cx, 280, '#5c6a7d', 1, { align: 'center' });
     drawText(ctx, S.t('inspired'), cx, 298, '#3f4b5e', 1, { align: 'center' });
+
+    // Индикатор подключённых геймпадов (1 и 2) в левом верхнем углу меню (клик меняет местами P1/P2)
+    var pads = S.pads || [false, false];
+    if (pads[0] || pads[1]) {
+      var bx = 10, by2 = 6;
+      for (var pi = 0; pi < 2; pi++) {
+        var on = pads[pi];
+        ctx.fillStyle = on ? (pi === 0 ? '#2b2410' : '#2e1810') : '#0b0f16';
+        ctx.fillRect(bx + pi * 36, by2, 33, 12);
+        ctx.fillStyle = on ? (pi === 0 ? '#ffd23f' : '#ff8c5a') : '#293446';
+        ctx.fillRect(bx + pi * 36, by2, 33, 1);
+        ctx.fillRect(bx + pi * 36, by2 + 11, 33, 1);
+        ctx.fillRect(bx + pi * 36, by2, 1, 12);
+        ctx.fillRect(bx + pi * 36 + 32, by2, 1, 12);
+        drawText(ctx, S.t('padTag') + (pi + 1), bx + pi * 36 + 17, by2 + 3, on ? (pi === 0 ? '#ffd23f' : '#ff8c5a') : '#46546a', 1, { align: 'center' });
+      }
+      if (pads[0] && pads[1]) {
+        S.hitRegions.push({ x: bx, y: by2, w: 69, h: 12, action: S.actions.swapPads });
+      }
+    }
+
+    if (S.toast) {
+      drawText(ctx, S.toast.text, cx, 268, S.toast.color || '#8ce06a', 1, { align: 'center', shadow: '#000' });
+    }
     drawLangFlags(ctx, S);
   }
 
