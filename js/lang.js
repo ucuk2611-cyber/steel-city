@@ -156,6 +156,12 @@
     tutorial2: 'УМЕНИЯ: КЛАВИШИ 1-5!',
     tutorial3: '3★ БЬЁТ СТАЛЬ · БЕЙ БОЧКИ!',
 
+    pad1On: 'ГЕЙМПАД 1 ПОДКЛЮЧЁН',
+    pad2On: 'ГЕЙМПАД 2 ПОДКЛЮЧЁН (КООП)',
+    padOff: 'ГЕЙМПАД ОТКЛЮЧЁН',
+    padSwap: 'ГЕЙМПАДЫ П1/П2 ПОМЕНЯНЫ',
+    padTag: 'ПАД',
+
     h_p1: 'игрок 1',
     h_p2: 'игрок 2',
     h_skills: 'умения',
@@ -163,7 +169,7 @@
     h_music: 'музыка',
     h_sfx: 'звуки',
     h_full: 'экран',
-    h_pad: 'стик + A / Start',
+    h_pad: '1–2 геймпада (стик + A / Start)',
     h_note: 'Кампания на 50 уровней (5 биомов и боссы), бесконечная roguelite-арена 25×25 с перками, кооператив, активные умения, прокачка и встроенный редактор карт. Язык переключается флажками RU/EN или клавишей L.'
   };
 
@@ -321,6 +327,12 @@
     tutorial2: 'SKILLS STORE IN SLOTS 1-5!',
     tutorial3: '3★ BREAKS STEEL · SHOOT BARRELS',
 
+    pad1On: 'GAMEPAD 1 CONNECTED',
+    pad2On: 'GAMEPAD 2 CONNECTED (2P)',
+    padOff: 'GAMEPAD DISCONNECTED',
+    padSwap: 'P1/P2 GAMEPADS SWAPPED',
+    padTag: 'PAD',
+
     h_p1: 'player 1',
     h_p2: 'player 2',
     h_skills: 'skills',
@@ -328,7 +340,7 @@
     h_music: 'music',
     h_sfx: 'sfx',
     h_full: 'fullscreen',
-    h_pad: 'stick + A / Start',
+    h_pad: '1–2 gamepads (stick + A / Start)',
     h_note: '50-stage campaign across 5 biomes with bosses, 25×25 roguelite endless arena with wave perks, 2P co-op, active skills, upgrades, and built-in map editor. Switch RU/EN with flags or L key.'
   };
 
