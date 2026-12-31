@@ -1,4 +1,5 @@
-/* Пиксельный шрифт 5x7 — рисуется прямоугольниками, без сглаживания. */
+/* Пиксельный шрифт 5x7 — рисуется прямоугольниками, без сглаживания.
+   Предкомпиляция глифов в битовые маски для быстрой отрисовки. */
 (function (global) {
   'use strict';
 
@@ -41,9 +42,11 @@
     '8': '01110,10001,10001,01110,10001,10001,01110',
     '9': '01110,10001,10001,01111,00001,00010,01100',
     '.': '00000,00000,00000,00000,00000,00100,00100',
+    '·': '00000,00000,00000,00100,00000,00000,00000',
     ',': '00000,00000,00000,00000,00100,00100,01000',
     ':': '00000,00100,00100,00000,00100,00100,00000',
     '-': '00000,00000,00000,11111,00000,00000,00000',
+    '—': '00000,00000,00000,11111,00000,00000,00000',
     '_': '00000,00000,00000,00000,00000,00000,11111',
     '!': '00100,00100,00100,00100,00100,00000,00100',
     '?': '01110,10001,00001,00010,00100,00000,00100',
@@ -53,8 +56,19 @@
     '+': '00000,00100,00100,11111,00100,00100,00000',
     '=': '00000,00000,11111,00000,11111,00000,00000',
     '*': '00000,10101,01110,11111,01110,10101,00000',
+    '★': '00100,01110,11111,01110,01110,11011,10001',
+    '×': '00000,10001,01010,00100,01010,10001,00000',
+    '%': '11001,11010,00010,00100,01000,01011,10011',
+    '(': '00010,00100,01000,01000,01000,00100,00010',
+    ')': '01000,00100,00010,00010,00010,00100,01000',
+    '[': '01110,01000,01000,01000,01000,01000,01110',
+    ']': '01110,00010,00010,00010,00010,00010,01110',
+    '#': '01010,01010,11111,01010,11111,01010,01010',
+    '|': '00100,00100,00100,00100,00100,00100,00100',
+    '&': '01100,10010,10100,01000,10101,10010,01101',
+    '…': '00000,00000,00000,00000,00000,00000,10101',
     "'": '00100,00100,01000,00000,00000,00000,00000',
-    // Кириллица (заглавные — текст всё равно приводится к верхнему регистру)
+    // Кириллица
     'А': '01110,10001,10001,11111,10001,10001,10001',
     'Б': '11111,10000,10000,11110,10001,10001,11110',
     'В': '11110,10001,10001,11110,10001,10001,11110',
@@ -90,18 +104,28 @@
     'Я': '01111,10001,10001,01111,00101,01001,10001'
   };
 
-  var FALLBACK = GLYPHS['?'];
+  // Предкомпиляция глифов в массив отрезков [row, x, w]
+  var COMPILED = {};
+  Object.keys(GLYPHS).forEach(function (ch) {
+    var rows = GLYPHS[ch].split(',');
+    var spans = [];
+    for (var r = 0; r < 7; r++) {
+      var bits = rows[r];
+      var start = -1;
+      for (var c = 0; c <= 5; c++) {
+        var on = c < 5 && bits.charAt(c) === '1';
+        if (on && start < 0) start = c;
+        if (!on && start >= 0) {
+          spans.push([r, start, c - start]);
+          start = -1;
+        }
+      }
+    }
+    COMPILED[ch] = spans;
+  });
 
-  function glyphFor(ch) {
-    return GLYPHS[ch] || FALLBACK;
-  }
+  var FALLBACK = COMPILED['?'];
 
-  /**
-   * Ширина строки в пикселях.
-   * @param {string} text
-   * @param {number} scale
-   * @param {number} spacing промежуток между символами (в «пикселях» шрифта)
-   */
   function measure(text, scale, spacing) {
     scale = scale || 1;
     spacing = spacing == null ? 1 : spacing;
@@ -110,16 +134,20 @@
     return text.length * 5 * scale + (text.length - 1) * spacing * scale;
   }
 
-  /**
-   * Рисует текст.
-   * @param {CanvasRenderingContext2D} ctx
-   * @param {string} text
-   * @param {number} x
-   * @param {number} y
-   * @param {string} color
-   * @param {number} scale
-   * @param {{align?:string, spacing?:number, shadow?:string, alpha?:number}} opts
-   */
+  function paint(ctx, str, x, y, color, scale, spacing) {
+    ctx.fillStyle = color;
+    var cursor = x;
+    var step = (5 + spacing) * scale;
+    for (var i = 0; i < str.length; i++) {
+      var spans = COMPILED[str.charAt(i)] || FALLBACK;
+      for (var j = 0; j < spans.length; j++) {
+        var sp = spans[j];
+        ctx.fillRect(cursor + sp[1] * scale, y + sp[0] * scale, sp[2] * scale, scale);
+      }
+      cursor += step;
+    }
+  }
+
   function draw(ctx, text, x, y, color, scale, opts) {
     opts = opts || {};
     scale = scale || 1;
@@ -141,27 +169,6 @@
     }
     paint(ctx, str, x, y, color, scale, spacing);
     ctx.restore();
-  }
-
-  function paint(ctx, str, x, y, color, scale, spacing) {
-    ctx.fillStyle = color;
-    var cursor = x;
-    for (var i = 0; i < str.length; i++) {
-      var def = glyphFor(str.charAt(i)).split(',');
-      for (var row = 0; row < 7; row++) {
-        var bits = def[row];
-        var runStart = -1;
-        for (var col = 0; col <= 5; col++) {
-          var on = col < 5 && bits.charAt(col) === '1';
-          if (on && runStart < 0) runStart = col;
-          if (!on && runStart >= 0) {
-            ctx.fillRect(cursor + runStart * scale, y + row * scale, (col - runStart) * scale, scale);
-            runStart = -1;
-          }
-        }
-      }
-      cursor += (5 + spacing) * scale;
-    }
   }
 
   global.BC = global.BC || {};
