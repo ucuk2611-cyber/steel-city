@@ -5,70 +5,117 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>STEEL CITY — танковая аркада</title>
-  <meta name="description" content="Пиксельная танковая аркада в духе Battle City: кампания на 10 уровней, бесконечная арена, кооператив, умения и прокачка." />
+  <title>STEEL CITY 3.0 — танковая аркада</title>
+  <meta name="description" content="Пиксельная танковая аркада в духе Battle City: кампания на 50 уровней, 5 биомов, боссы, бесконечный roguelite-режим, кооператив, умения, прокачка и редактор карт." />
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2305070b'/%3E%3Crect x='1' y='6' width='3' height='9' fill='%23ffd23f'/%3E%3Crect x='12' y='6' width='3' height='9' fill='%23ffd23f'/%3E%3Crect x='4' y='7' width='8' height='8' fill='%23ffd23f'/%3E%3Crect x='7' y='1' width='2' height='7' fill='%23fff3c0'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
-  <!-- Яндекс Игры SDK: относительный путь /sdk.js (работает из архива и через локальный прокси).
-       При открытии файла напрямую (file://) SDK не подключается — игра работает в локальном режиме. -->
-  <script>
-    if (location.protocol !== 'file:') {
-      document.write('<scr' + 'ipt src="/sdk.js"><\/scr' + 'ipt>');
-    }
-  </script>
 </head>
 <body>
   <div class="page">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>STEEL CITY</div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>STEEL CITY</span>
+        <span class="brand-ver">3.0</span>
+      </div>
       <div class="tools">
-        <button id="btnSound" class="tool" type="button" title="Музыка (M)" aria-label="Включить или выключить музыку">♪</button>
+        <button id="btnMusic" class="tool" type="button" title="Музыка (M)" aria-label="Музыка">♪</button>
+        <button id="btnSfx" class="tool" type="button" title="Звуки (N)" aria-label="Звуки">🔊</button>
+        <button id="btnTouch" class="tool" type="button" title="Сенсорные кнопки" aria-label="Сенсорное управление">🎮</button>
         <button id="btnFull" class="tool" type="button" title="На весь экран (F)" aria-label="На весь экран">⛶</button>
       </div>
     </header>
 
     <main class="cabinet" id="cabinet">
+      <div class="touch-left" id="touchLeft" aria-hidden="true">
+        <div class="dpad-zone" id="dpadZone" role="group" aria-label="Крестовина">
+          <div class="dpad-ring"></div>
+          <span class="dp dp-up" data-dir="up">▲</span>
+          <span class="dp dp-left" data-dir="left">◀</span>
+          <span class="dp dp-center"></span>
+          <span class="dp dp-right" data-dir="right">▶</span>
+          <span class="dp dp-down" data-dir="down">▼</span>
+          <div class="dpad-knob" id="dpadKnob"></div>
+        </div>
+        <div class="touch-mini">
+          <button class="pad mini" type="button" data-key="start" id="btnTouchStart">MENU</button>
+          <button class="pad mini" type="button" id="btnTouchFull" aria-label="Fullscreen">⛶</button>
+        </div>
+      </div>
+
       <div class="screen" id="screen">
-        <canvas id="game" width="272" height="208" aria-label="Игровое поле STEEL CITY"></canvas>
+        <canvas id="game" width="416" height="300" aria-label="Игровое поле STEEL CITY"></canvas>
         <div class="scanlines" aria-hidden="true"></div>
         <div class="glare" aria-hidden="true"></div>
       </div>
 
-      <div class="touch" id="touch" aria-hidden="true">
-        <div class="dpad">
-          <button class="pad up" type="button" data-key="up" aria-label="Вверх">▲</button>
-          <button class="pad left" type="button" data-key="left" aria-label="Влево">◀</button>
-          <button class="pad right" type="button" data-key="right" aria-label="Вправо">▶</button>
-          <button class="pad down" type="button" data-key="down" aria-label="Вниз">▼</button>
+      <div class="touch-right" id="touchRight" aria-hidden="true">
+        <div class="skill-bar" id="skillBar">
+          <button class="skill-btn" type="button" data-skill="shield" title="Щит (1)">
+            <span class="sk-num">1</span><span class="sk-ico">S</span><span class="sk-cnt">0</span>
+          </button>
+          <button class="skill-btn" type="button" data-skill="base" title="Защита базы (2)">
+            <span class="sk-num">2</span><span class="sk-ico">B</span><span class="sk-cnt">0</span>
+          </button>
+          <button class="skill-btn" type="button" data-skill="freeze" title="Стоп-время (3)">
+            <span class="sk-num">3</span><span class="sk-ico">T</span><span class="sk-cnt">0</span>
+          </button>
+          <button class="skill-btn" type="button" data-skill="bomb" title="Авиаудар (4)">
+            <span class="sk-num">4</span><span class="sk-ico">A</span><span class="sk-cnt">0</span>
+          </button>
+          <button class="skill-btn" type="button" data-skill="ally" title="Союзник (5)">
+            <span class="sk-num">5</span><span class="sk-ico">+</span><span class="sk-cnt">0</span>
+          </button>
         </div>
         <div class="acts">
-          <button class="pad start" type="button" data-key="start">START</button>
           <button class="pad fire" type="button" data-key="fire">FIRE</button>
         </div>
       </div>
     </main>
 
-    <section class="hints">
-      <div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Space</kbd><span>игрок 1</span></div>
-      <div class="hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> <kbd>Alt</kbd><span>игрок 2 · правый Alt</span></div>
-      <div class="hint"><kbd>1</kbd>…<kbd>5</kbd> <span class="sep">/</span> <kbd>6</kbd>…<kbd>0</kbd><span>умения</span></div>
-      <div class="hint"><kbd>Enter</kbd><span>меню</span></div>
-      <div class="hint"><kbd>P</kbd><span>пауза</span></div>
-      <div class="hint"><kbd>M</kbd><span>музыка</span></div>
-      <div class="hint"><kbd>F</kbd><span>фуллскрин</span></div>
-      <div class="hint"><kbd>Геймпад</kbd><span>стик + A / Start</span></div>
+    <section class="hints" id="hints">
+      <div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Space</kbd><span data-i18n="h_p1">игрок 1</span></div>
+      <div class="hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> <kbd>RAlt</kbd><kbd>RCtrl</kbd><span data-i18n="h_p2">игрок 2</span></div>
+      <div class="hint"><kbd>1</kbd>…<kbd>5</kbd> <span class="sep">/</span> <kbd>6</kbd>…<kbd>0</kbd><span data-i18n="h_skills">умения</span></div>
+      <div class="hint"><kbd>P</kbd><span data-i18n="h_pause">пауза</span></div>
+      <div class="hint"><kbd>M</kbd><span data-i18n="h_music">музыка</span></div>
+      <div class="hint"><kbd>N</kbd><span data-i18n="h_sfx">звуки</span></div>
+      <div class="hint"><kbd>F</kbd><span data-i18n="h_full">экран</span></div>
+      <div class="hint"><kbd>Gamepad</kbd><span data-i18n="h_pad">стик + A / Start</span></div>
     </section>
 
-    <p class="note">Кампания на 10 уровней, бесконечная арена 25×25 с укреплённым орлом в центре, кооператив за одним экраном, пять умений по одному заряду (1–5 / 6–0), прокачка за золотые монеты и сохранение прогресса. Язык игры переключается флажками RU/EN в правом верхнем углу меню.</p>
+    <p class="note" id="pageNote" data-i18n="h_note">
+      Кампания на 50 уровней (5 биомов и боссы), бесконечная roguelite-арена 25×25 с перками, кооператив, активные умения, прокачка и встроенный редактор карт. Язык переключается флажками RU/EN в меню или клавишей L.
+    </p>
+  </div>
+
+  <!-- Модальное окно импорта/экспорта карты для редактора -->
+  <div class="modal" id="codeModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="codeModalTitle" data-i18n="ed_modalTitle">КОД КАРТЫ</span>
+        <button id="codeModalClose" class="tool" type="button" aria-label="Close">✕</button>
+      </div>
+      <textarea id="codeModalText" rows="5" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button id="codeModalCopy" class="mbtn primary" type="button" data-i18n="ed_copy">КОПИРОВАТЬ</button>
+        <button id="codeModalApply" class="mbtn" type="button" data-i18n="ed_import">ЗАГРУЗИТЬ</button>
+      </div>
+      <div class="modal-msg" id="codeModalMsg"></div>
+    </div>
   </div>
 
   <script src="js/font.js"></script>
   <script src="js/lang.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/profile.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/gfx.js"></script>
-  <script src="js/platform.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
