@@ -17,20 +17,22 @@
   };
 
   var TANK_COLORS = {
-    player:   { body: '#e2b52f', light: '#ffe27a', dark: '#8d6a0e', tread: '#6a6253', treadDark: '#383329', barrel: '#fff5c8', barrelLight: '#ffffff', trim: '#fff1a8' },
-    player2:  { body: '#e0683d', light: '#ffb58c', dark: '#8a3417', tread: '#6a5a4d', treadDark: '#382c24', barrel: '#ffe0c8', barrelLight: '#ffffff', trim: '#ffd6b8' },
-    basic:    { body: '#9aa1ad', light: '#d9e0ea', dark: '#535a66', tread: '#5a606b', treadDark: '#2b3038', barrel: '#e9eef6', barrelLight: '#ffffff' },
-    fast:     { body: '#57c3d8', light: '#a9edf8', dark: '#276f7f', tread: '#465861', treadDark: '#223038', barrel: '#d9fbff', barrelLight: '#ffffff' },
-    power:    { body: '#64c24b', light: '#aae990', dark: '#2e6d25', tread: '#485844', treadDark: '#202c1c', barrel: '#dbffcc', barrelLight: '#ffffff' },
-    armor:    { body: '#d99a3c', light: '#ffd47c', dark: '#87580f', tread: '#6a5a44', treadDark: '#322a1f', barrel: '#ffe9b5', barrelLight: '#ffffff' },
-    armor2:   { body: '#dc7a35', light: '#ffb46e', dark: '#864312', tread: '#6a5038', treadDark: '#322318', barrel: '#ffd7a8', barrelLight: '#ffffff' },
-    armor1:   { body: '#c45530', light: '#f58e63', dark: '#6f2410', tread: '#62453a', treadDark: '#2d1d17', barrel: '#ffc4a8', barrelLight: '#ffffff' },
-    sniper:   { body: '#9a68e8', light: '#d6bcff', dark: '#4d2785', tread: '#4f4663', treadDark: '#231e30', barrel: '#ff7a90', barrelLight: '#ffffff' },
-    sapper:   { body: '#d64545', light: '#ff968a', dark: '#6e1919', tread: '#5c4242', treadDark: '#2b1c1c', barrel: '#ffd23f', barrelLight: '#ffffff' },
-    heavy:    { body: '#7c9a3d', light: '#c3dc7a', dark: '#3f521a', tread: '#525942', treadDark: '#24291b', barrel: '#ffe07a', barrelLight: '#ffffff' },
-    artillery:{ body: '#b8532a', light: '#ff9b6a', dark: '#5e220d', tread: '#594740', treadDark: '#261d1a', barrel: '#ffd23f', barrelLight: '#fff3b0', trim: '#ff4242' },
-    miniboss: { body: '#c73a55', light: '#ff8ea2', dark: '#631325', tread: '#634d52', treadDark: '#2e2024', barrel: '#ffd23f', barrelLight: '#ffffff', trim: '#ffd23f' },
-    ally:     { body: '#4f9de8', light: '#bfe4ff', dark: '#1f4c86', tread: '#4a5c6a', treadDark: '#24313c', barrel: '#e0f4ff', barrelLight: '#ffffff' },
+    // НАШИ танки: максимально яркие, контрастные (P1 ярко-золотой, P2 ярко-изумрудный, Союзник ярко-голубой)
+    player:   { body: '#ffe02e', light: '#fff9a6', dark: '#a67600', tread: '#75663a', treadDark: '#362e16', barrel: '#fff8c4', barrelLight: '#ffffff', trim: '#ffffff' },
+    player2:  { body: '#2ee86c', light: '#a8ffc4', dark: '#0e7832', tread: '#3b6e4c', treadDark: '#163320', barrel: '#d8ffe4', barrelLight: '#ffffff', trim: '#ffffff' },
+    ally:     { body: '#29c7ff', light: '#c2f2ff', dark: '#0e628f', tread: '#3b6478', treadDark: '#172e3b', barrel: '#e0f8ff', barrelLight: '#ffffff', trim: '#ffffff' },
+    // ВРАГИ: единая холодная серо-стальная палитра (отличаются силуэтом и лёгким оттенком серого)
+    basic:    { body: '#8d95a1', light: '#c5cdd8', dark: '#484f59', tread: '#555b66', treadDark: '#262a30', barrel: '#d8dfe8', barrelLight: '#f0f4f8' },
+    fast:     { body: '#9ca8b5', light: '#d6e1ec', dark: '#4f5a66', tread: '#555f6b', treadDark: '#262c33', barrel: '#e2ebf5', barrelLight: '#ffffff' },
+    power:    { body: '#757e8a', light: '#b0b8c4', dark: '#393f47', tread: '#4d535c', treadDark: '#22262b', barrel: '#cfd6e0', barrelLight: '#eef2f7' },
+    armor:    { body: '#808791', light: '#bcc3cd', dark: '#41464f', tread: '#525761', treadDark: '#24272e', barrel: '#d2d8e0', barrelLight: '#eef2f7' },
+    armor2:   { body: '#73767d', light: '#abaeb5', dark: '#3b3d42', tread: '#4d4f54', treadDark: '#222429', barrel: '#c4c7ce', barrelLight: '#e6e8ed' },
+    armor1:   { body: '#666263', light: '#9c9697', dark: '#363233', tread: '#4a4546', treadDark: '#211e1f', barrel: '#b8b2b3', barrelLight: '#ded9da' },
+    sniper:   { body: '#6d7482', light: '#a8b0bf', dark: '#343842', tread: '#4a4f5c', treadDark: '#21242b', barrel: '#cfd6e3', barrelLight: '#ffffff' },
+    sapper:   { body: '#686d75', light: '#a1a7b0', dark: '#31353b', tread: '#4a4e54', treadDark: '#202326', barrel: '#c7cdd6', barrelLight: '#ebeff5' },
+    heavy:    { body: '#626a73', light: '#9aa3ad', dark: '#2e343b', tread: '#474e57', treadDark: '#1f2329', barrel: '#c7cfd9', barrelLight: '#edf2f7' },
+    artillery:{ body: '#70767e', light: '#a8afb8', dark: '#353a40', tread: '#4c5159', treadDark: '#222529', barrel: '#cfd5de', barrelLight: '#f0f4f8', trim: '#c74c4c' },
+    miniboss: { body: '#5c6470', light: '#9fa9b8', dark: '#282d36', tread: '#454c57', treadDark: '#1d2126', barrel: '#dce3ed', barrelLight: '#ffffff', trim: '#d6dee8' },
     white:    { body: '#ffffff', light: '#ffffff', dark: '#ffffff', tread: '#ffffff', treadDark: '#f2f2f2', barrel: '#ffffff', barrelLight: '#ffffff', trim: '#ffffff' },
     frozen:   { body: '#83cdec', light: '#d9f4ff', dark: '#316f95', tread: '#547f96', treadDark: '#254455', barrel: '#eafbff', barrelLight: '#ffffff' }
   };
@@ -77,11 +79,11 @@
     g.fillStyle = c.dark;
     g.fillRect(5, 14, 6, 1);
 
-    // Отвал спереди у подрывника (sapper)
+    // Отвал спереди у подрывника (sapper) — стальной серый
     if (variant === 'sapper') {
-      g.fillStyle = '#ffd23f';
+      g.fillStyle = '#b6bec9';
       g.fillRect(3, 2, 10, 2);
-      g.fillStyle = '#2b1c1c';
+      g.fillStyle = '#2b3038';
       g.fillRect(4, 2, 2, 1);
       g.fillRect(8, 2, 2, 1);
       g.fillRect(11, 2, 1, 1);
@@ -179,8 +181,8 @@
     var c = flash
       ? { body: '#ffffff', light: '#ffffff', dark: '#f0f0f0', tread: '#ffffff', treadDark: '#e0e0e0', core: '#ffffff', gun: '#ffffff', trim: '#ffffff' }
       : damaged
-      ? { body: '#b82e2e', light: '#ff7a6b', dark: '#541010', tread: '#573a3a', treadDark: '#261717', core: '#ffeb55', gun: '#ffd23f', trim: '#ff9c3b' }
-      : { body: '#5a6678', light: '#a3b3c9', dark: '#28303d', tread: '#4a5059', treadDark: '#20242b', core: '#ff523b', gun: '#e8eef5', trim: '#ffd23f' };
+      ? { body: '#4b5059', light: '#8a919e', dark: '#21242b', tread: '#3b3e45', treadDark: '#191b1f', core: '#ff4242', gun: '#cfd6e0', trim: '#a6aeb8' }
+      : { body: '#5a6370', light: '#9faab8', dark: '#262c36', tread: '#474e59', treadDark: '#1e2229', core: '#ff523b', gun: '#e4ebf5', trim: '#b8c3d1' };
 
     // Широкие гусеницы (6 px по бокам)
     for (var y = 2; y < 30; y += 3) {

@@ -385,14 +385,14 @@
       var bx = 10, by2 = 6;
       for (var pi = 0; pi < 2; pi++) {
         var on = pads[pi];
-        ctx.fillStyle = on ? (pi === 0 ? '#2b2410' : '#2e1810') : '#0b0f16';
+        ctx.fillStyle = on ? (pi === 0 ? '#2b2410' : '#0f2b19') : '#0b0f16';
         ctx.fillRect(bx + pi * 36, by2, 33, 12);
-        ctx.fillStyle = on ? (pi === 0 ? '#ffd23f' : '#ff8c5a') : '#293446';
+        ctx.fillStyle = on ? (pi === 0 ? '#ffe02e' : '#2ee86c') : '#293446';
         ctx.fillRect(bx + pi * 36, by2, 33, 1);
         ctx.fillRect(bx + pi * 36, by2 + 11, 33, 1);
         ctx.fillRect(bx + pi * 36, by2, 1, 12);
         ctx.fillRect(bx + pi * 36 + 32, by2, 1, 12);
-        drawText(ctx, S.t('padTag') + (pi + 1), bx + pi * 36 + 17, by2 + 3, on ? (pi === 0 ? '#ffd23f' : '#ff8c5a') : '#46546a', 1, { align: 'center' });
+        drawText(ctx, S.t('padTag') + (pi + 1), bx + pi * 36 + 17, by2 + 3, on ? (pi === 0 ? '#ffe02e' : '#2ee86c') : '#46546a', 1, { align: 'center' });
       }
       if (pads[0] && pads[1]) {
         S.hitRegions.push({ x: bx, y: by2, w: 69, h: 12, action: S.actions.swapPads });
@@ -937,6 +937,25 @@
     var cx = Math.round(t.x + half - d.x * rec);
     var cy = Math.round(t.y + half - d.y * rec);
 
+    // Мягкий контрастный ореол и уголки вокруг НАШИХ танков — чтобы никогда не теряться в суете!
+    if (t.team === 'good') {
+      var glowCol = t.kind === 'ally'
+        ? 'rgba(41, 199, 255, 0.24)'
+        : (t.index === 0 ? 'rgba(255, 224, 46, 0.26)' : 'rgba(46, 232, 108, 0.26)');
+      var cornerCol = t.kind === 'ally'
+        ? '#5ad9ff'
+        : (t.index === 0 ? '#ffe854' : '#42ff82');
+      var rx = Math.round(t.x), ry = Math.round(t.y);
+      ctx.fillStyle = glowCol;
+      ctx.fillRect(rx - 1, ry - 1, sz + 2, sz + 2);
+      // Тонкие светящиеся уголки-маркеры
+      ctx.fillStyle = cornerCol;
+      ctx.fillRect(rx - 1, ry - 1, 3, 1); ctx.fillRect(rx - 1, ry - 1, 1, 3);
+      ctx.fillRect(rx + sz - 2, ry - 1, 3, 1); ctx.fillRect(rx + sz, ry - 1, 1, 3);
+      ctx.fillRect(rx - 1, ry + sz, 3, 1); ctx.fillRect(rx - 1, ry + sz - 2, 1, 3);
+      ctx.fillRect(rx + sz - 2, ry + sz, 3, 1); ctx.fillRect(rx + sz, ry + sz - 2, 1, 3);
+    }
+
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(d.a);
@@ -947,6 +966,12 @@
       ctx.globalAlpha = 1;
     }
     ctx.restore();
+
+    // Компактный маркер 1 / 2 над игроками в кооперативе (видно даже в лесу и в толпе!)
+    if (t.kind === 'player' && S.players.length > 1) {
+      var tagCol = t.index === 0 ? '#ffe854' : '#42ff82';
+      drawText(ctx, String(t.index + 1), Math.round(t.x + 8), Math.round(t.y - 8), tagCol, 1, { align: 'center', shadow: '#000' });
+    }
 
     // Дульная вспышка при выстреле!
     if (t.muzzle > 0) {
@@ -1078,7 +1103,7 @@
     for (i = 0; i < S.players.length; i++) {
       var p = S.players[i];
       var py = 119 + i * 12;
-      var pcol = i === 0 ? '#e2b52f' : '#e0683d';
+      var pcol = i === 0 ? '#ffe02e' : '#2ee86c';
       G.drawMiniTank(ctx, hx, py, p && (p.alive || p.respawn > 0) ? pcol : '#48566a');
       drawText(ctx, i === 0 ? S.t('p1') : S.t('p2'), hx + 8, py, '#93a3ba', 1);
       var st = p ? p.star || 0 : 0;
@@ -1187,7 +1212,7 @@
     for (var u = 0; u < S.tanks.length; u++) {
       var tk = S.tanks[u];
       if (!tk.alive) continue;
-      ctx.fillStyle = tk.kind === 'player' ? '#ffe566' : tk.kind === 'ally' ? '#5ad1ff' : tk.isBoss ? '#ffffff' : '#ff4d4d';
+      ctx.fillStyle = tk.kind === 'player' ? (tk.index === 0 ? '#ffe854' : '#42ff82') : tk.kind === 'ally' ? '#29c7ff' : tk.isBoss ? '#ffffff' : '#9aa4b2';
       var dot = tk.isBoss ? 6 : 4;
       ctx.fillRect(mx + Math.floor(tk.x / 4), my + Math.floor(tk.y / 4), dot, dot);
     }
